@@ -1,0 +1,12 @@
+---
+interface Props { cv: string; }
+const { cv } = Astro.props;
+---
+
+<div class="cv-frame-wrap">
+  <iframe class="cv-frame" src={cv} title="Preview of Muhammad Rafi Athallah Aziz's CV"></iframe>
+  <div class="cv-fallback">
+    <p data-i18n="common.cvFallback">If the embedded preview is unavailable, open the PDF directly.</p>
+    <a href={cv} target="_blank" rel="noreferrer" data-i18n="common.openCv">Open CV in a new tab</a>
+  </div>
+</div>

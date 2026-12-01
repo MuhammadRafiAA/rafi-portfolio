@@ -1,0 +1,15 @@
+---
+interface Props {
+  name: string;
+  slug?: string;
+  color?: string;
+  neutral?: boolean;
+}
+const { name, slug, color = 'E4B363', neutral = false } = Astro.props;
+const mark = slug === 'cplusplus' ? 'C++' : slug === 'nodedotjs' ? 'JS' : slug === 'scikitlearn' ? 'sk' : slug === 'microsoftazure' ? 'AZ' : slug ? slug.slice(0, 2).toUpperCase() : '✦';
+---
+
+<span class="technology-card" style={`--brand-color: #${color}`}>
+  <span class:list={['technology-mark', { 'technology-mark-neutral': neutral }]} aria-hidden="true">{mark}</span>
+  <span>{name}</span>
+</span>

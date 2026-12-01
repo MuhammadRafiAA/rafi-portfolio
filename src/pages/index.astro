@@ -1,0 +1,244 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import TechnologyCard from '../components/TechnologyCard.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import ExperienceCard from '../components/ExperienceCard.astro';
+import CertificationGallery from '../components/CertificationGallery.astro';
+import CvPreview from '../components/CvPreview.astro';
+import { profile, education, languages, achievements } from '../data/profile';
+import { experience } from '../data/experience';
+import { skillGroups } from '../data/skills';
+import { projects, publication } from '../data/projects';
+import { translations } from '../i18n/translations';
+const navItems = [['intro', 'nav.intro'], ['about', 'nav.about'], ['education', 'nav.education'], ['experience', 'nav.experience'], ['projects', 'nav.projects'], ['skills', 'nav.skills'], ['research', 'nav.research'], ['certifications', 'nav.certifications'], ['cv', 'nav.cv'], ['contact', 'nav.contact']];
+const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const assetUrl = (path: string) => `${baseUrl}${path.replace(/^\/+/, '')}`;
+---
+
+<BaseLayout>
+  <header class="site-header">
+    <a class="wordmark" href="#top" aria-label="Back to top">RA<span>.</span></a>
+    <a class="header-cv" href={assetUrl(profile.cv)} download><span data-i18n="common.downloadCv">Download CV</span> <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <aside class="sidebar" aria-label="Section navigation" data-i18n-attr="aria-label:sidebar.navigation">
+    <div class="sidebar-tools"><button class="sidebar-pin" type="button" aria-pressed="true" data-i18n-attr="aria-label:sidebar.unpin" title="Unpin sidebar">⌖</button><button class="sidebar-close" type="button" data-i18n-attr="aria-label:sidebar.close" title="Close sidebar">×</button></div>
+    <button class="sidebar-toggle" type="button" aria-expanded="false" aria-controls="sidebar-links"><span class="sidebar-toggle-icon" aria-hidden="true">☰</span><span data-i18n="sidebar.navigate">Navigate</span></button>
+    <nav class="sidebar-links" id="sidebar-links" aria-label="Portfolio sections">
+      {navItems.map(([id, label], index) => <a href={`#${id}`} data-section-link={id}><span class="sidebar-number">{String(index).padStart(2, '0')}</span><span class="shine-inline" data-i18n={label}>{translations.en[label]}</span></a>)}
+    </nav>
+    <div class="language-switcher" role="group" data-i18n-attr="aria-label:lang.label" aria-label="Language"><span class="language-label">EN / ID</span><button type="button" class="language-button is-active" data-language="en" aria-pressed="true">EN</button><button type="button" class="language-button" data-language="id" aria-pressed="false">ID</button></div>
+    <span class="sidebar-caption" data-i18n="sidebar.caption">Selected sections</span>
+  </aside>
+  <button class="sidebar-reopen" type="button" data-i18n-attr="aria-label:sidebar.open" aria-label="Open sidebar">☰</button>
+  <button class="sidebar-scrim" type="button" aria-label="Close navigation"></button>
+
+  <main id="top">
+    <section class="hero section-shell" id="intro" data-nav-section>
+      <div class="hero-copy">
+        <p class="eyebrow" data-i18n="hero.eyebrow">Portfolio / 2026</p>
+        <h1><span data-i18n="hero.title1">Research-minded.</span><br /><em data-i18n="hero.title2">Process-driven.</em><br /><span data-i18n="hero.title3">Built to improve.</span></h1>
+        <p class="hero-lead" data-i18n="hero.lead">{profile.summary}</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#projects"><span data-i18n="hero.explore">Explore selected work</span> <span aria-hidden="true">↓</span></a>
+          <a class="button button-secondary" href={assetUrl(profile.cv)} download><span data-i18n="common.downloadCv">Download CV</span> <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="hero-meta"><span><i class="status-dot"></i> <span data-i18n="hero.availability">Available for opportunities</span></span><span>{profile.location}</span></div>
+      </div>
+      <div class="hero-visual">
+        <div class="visual-grid"></div>
+          <div class="photo-frame"><img src={assetUrl(profile.photo)} alt="Portrait of Muhammad Rafi Athallah Aziz" fetchpriority="high" /></div>
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="hero-note"><span>01</span><p data-i18n="hero.note">From nanoscale materials to operational systems.</p></div>
+        <div class="coordinate">06°12′S<br />106°49′E</div>
+      </div>
+    </section>
+
+    <section class="ticker" aria-label="Areas of practice"><span class="sr-only" data-i18n="ticker.accessible">Materials science, Data analytics, Process automation, Scientific research.</span><div class="ticker-track" aria-hidden="true"><div class="ticker-sequence"><span>Materials science</span><b>✦</b><span>Data analytics</span><b>✦</b><span>Process automation</span><b>✦</b><span>Scientific research</span><b>✦</b></div><div class="ticker-sequence"><span>Materials science</span><b>✦</b><span>Data analytics</span><b>✦</b><span>Process automation</span><b>✦</b><span>Scientific research</span><b>✦</b></div></div></section>
+
+    <section class="section-shell section-block" id="about" data-nav-section>
+      <SectionHeading eyebrow="01 / Profile" title="Curiosity, applied." intro="A physics background is a useful lens for complex problems: observe carefully, quantify what matters, then build a clearer way forward." eyebrowKey="about.eyebrow" titleKey="about.title" introKey="about.intro" />
+      <div class="about-grid">
+        <div class="about-main"><p class="large-copy" data-i18n="about.lead">I work at the intersection of <strong>materials research, data analysis, and practical systems.</strong> My experience spans nanocomposite characterization, laboratory teaching, procurement operations, and software prototyping.</p><p data-i18n="about.body">Whether I am evaluating a material property or a vendor quotation, I value reproducible methods, careful documentation, and solutions that respect the context in which they will be used.</p></div>
+        <aside class="fact-card"><span class="fact-label" data-i18n="about.foundation">Current foundation</span><strong data-i18n="about.physics">Physics</strong><span><span data-i18n="about.materials">Materials computation</span> · GPA {education.gpa}</span><hr /><span class="fact-label" data-i18n="about.languages">Languages</span>{languages.map((language) => <span><strong>{language.name}</strong> · {language.level}</span>)}</aside>
+      </div>
+    </section>
+
+    <section class="section-shell section-block" id="education" data-nav-section>
+      <div class="education-card"><div><p class="eyebrow section-index" tabindex="0" data-i18n="education.eyebrow">02 / Education</p><h2 class="shine-heading">{education.degree}</h2><p class="institution">{education.institution} · {education.faculty}</p></div><div class="education-facts"><span>{education.period}</span><span><span data-i18n="education.specialization">Specialization</span>: {education.specialization}</span><span>GPA {education.gpa}</span></div></div>
+    </section>
+
+    <section class="section-shell section-block" id="experience" data-nav-section>
+      <SectionHeading eyebrow="03 / Experience" title="Work with context." intro="Roles across research, teaching, and procurement operations have shaped a practical, cross-functional approach." eyebrowKey="experience.eyebrow" titleKey="experience.title" introKey="experience.intro" />
+      <div class="experience-list">{experience.map((job, index) => <ExperienceCard job={job} index={index} />)}</div>
+    </section>
+
+    <section class="section-shell section-block projects-section" id="projects" data-nav-section>
+      <SectionHeading eyebrow="04 / Selected work" title="Evidence over adjectives." intro="Two projects demonstrate the range: an experimental materials study and a software prototype grounded in real operational workflows." eyebrowKey="projects.eyebrow" titleKey="projects.title" introKey="projects.intro" />
+      <div class="projects-list">{projects.map((project) => <ProjectCard project={project} />)}</div>
+    </section>
+
+    <section class="section-shell section-block skills-section" id="skills" data-nav-section>
+      <SectionHeading eyebrow="05 / Toolkit" title="A working vocabulary." intro="Technologies and methods documented in the CV, organized by the kind of problem they help solve." eyebrowKey="skills.eyebrow" titleKey="skills.title" introKey="skills.intro" />
+      <div class="skill-groups">{skillGroups.map((group, groupIndex) => <article class="skill-group"><div class="skill-group-heading"><h3 data-i18n={`skills.${groupIndex}.title`}>{group.title}</h3><p data-i18n={`skills.${groupIndex}.description`}>{group.description}</p></div><div class="technology-list">{group.skills.map((skill) => <TechnologyCard {...skill} />)}</div></article>)}</div>
+    </section>
+
+    <section class="section-shell section-block research-section" id="research" data-nav-section>
+      <SectionHeading eyebrow="06 / Research & recognition" title="Questions worth measuring." eyebrowKey="research.eyebrow" titleKey="research.title" />
+      <div class="research-grid"><article class="publication-card"><span class="publication-year">{publication.year}</span><p class="eyebrow" data-i18n="research.publication">Publication</p><h3>“{publication.title}”</h3><p>{publication.venue}</p></article><div class="achievement-list">{achievements.map((achievement) => <div class="achievement-item"><span>↳</span><p>{achievement}</p></div>)}</div></div>
+    </section>
+
+    <section class="section-shell section-block certifications-section" id="certifications" data-nav-section>
+      <SectionHeading eyebrow="07 / Certificates" title="Learning, documented." intro="Certificate images are shown exactly from the project archive. Multi-page certificates are grouped only where the filenames identify their relationship." eyebrowKey="certifications.eyebrow" titleKey="certifications.title" introKey="certifications.intro" />
+      <CertificationGallery />
+    </section>
+
+    <section class="section-shell section-block cv-section" id="cv" data-nav-section>
+      <div class="cv-heading"><SectionHeading eyebrow="08 / Curriculum vitae" title="Read the full record." intro="Preview the original two-page PDF in place, or download it for a closer look." eyebrowKey="cv.eyebrow" titleKey="cv.title" introKey="cv.intro" /><a class="button button-primary" href={assetUrl(profile.cv)} download><span data-i18n="common.downloadCv">Download CV</span> <span aria-hidden="true">↗</span></a></div>
+      <CvPreview cv={assetUrl(profile.cv)} />
+    </section>
+
+    <section class="contact-section" id="contact" data-nav-section><div class="section-shell contact-inner"><div><p class="eyebrow section-index" tabindex="0" data-i18n="contact.eyebrow">09 / Contact</p><h2 class="shine-heading"><span data-i18n="contact.title1">Let’s make the</span><br /><em data-i18n="contact.title2">next iteration</em> <span data-i18n="contact.title3">useful.</span></h2></div><div class="contact-details"><p data-i18n="contact.intro">For research, data, engineering, or process improvement opportunities:</p><a class="contact-email" href={`mailto:${profile.email}`}>{profile.email}</a><div class="contact-links"><a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a><a href={profile.github} target="_blank" rel="noreferrer">GitHub ↗</a></div></div></div></section>
+  </main>
+  <footer class="site-footer section-shell"><span>© 2026 {profile.name}</span><span>Physics · R&amp;D · Data · Systems</span><a href="#top" data-i18n="footer.back">Back to top</a></footer>
+</BaseLayout>
+
+<script type="application/json" id="portfolio-translations" set:html={JSON.stringify(translations)}></script>
+
+<script>
+  const translationData = JSON.parse(document.querySelector('#portfolio-translations')?.textContent || '{}') as Record<string, Record<string, string>>;
+  type Language = 'en' | 'id';
+  const languageButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-language]')];
+  const applyLanguage = (language: Language) => {
+    const dictionary = translationData[language] || translationData.en;
+    document.documentElement.lang = language;
+    document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((element) => {
+      const key = element.dataset.i18n;
+      if (key && dictionary[key]) element.textContent = dictionary[key];
+    });
+    document.querySelectorAll<HTMLElement>('[data-i18n-attr]').forEach((element) => {
+      element.dataset.i18nAttr?.split(';').forEach((pair) => {
+        const [attribute, key] = pair.split(':');
+        if (attribute && key && dictionary[key]) element.setAttribute(attribute, dictionary[key]);
+      });
+    });
+    languageButtons.forEach((button) => {
+      const active = button.dataset.language === language;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    try { localStorage.setItem('portfolio-language', language); } catch { /* storage may be unavailable */ }
+  };
+  languageButtons.forEach((button) => button.addEventListener('click', () => applyLanguage((button.dataset.language as Language) || 'en')));
+  let initialLanguage: Language = 'en';
+  try { initialLanguage = localStorage.getItem('portfolio-language') === 'id' ? 'id' : 'en'; } catch { /* use English */ }
+  applyLanguage(initialLanguage);
+
+  const sidebar = document.querySelector('.sidebar');
+  const sidebarToggle = document.querySelector('.sidebar-toggle');
+  const sidebarPin = document.querySelector<HTMLButtonElement>('.sidebar-pin');
+  const sidebarClose = document.querySelector<HTMLButtonElement>('.sidebar-close');
+  const sidebarReopen = document.querySelector<HTMLButtonElement>('.sidebar-reopen');
+  const sidebarScrim = document.querySelector<HTMLButtonElement>('.sidebar-scrim');
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-section-link]')];
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-nav-section]')];
+
+  const setActive = (id: string) => {
+    links.forEach((link) => {
+      const active = link.dataset.sectionLink === id;
+      link.classList.toggle('is-active', active);
+      if (active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  };
+
+  sidebarToggle?.addEventListener('click', () => {
+    const open = sidebar?.classList.toggle('is-open') ?? false;
+    sidebarToggle.setAttribute('aria-expanded', String(open));
+  });
+
+  const setSidebarState = (open: boolean, pinned: boolean) => {
+    sidebar?.classList.toggle('is-closed', !open);
+    sidebar?.classList.toggle('is-pinned', pinned);
+    sidebarReopen?.classList.toggle('is-visible', !open);
+    sidebarPin?.setAttribute('aria-pressed', String(pinned));
+    const pinKey = pinned ? 'sidebar.unpin' : 'sidebar.pin';
+    const currentDictionary = translationData[document.documentElement.lang as Language] || translationData.en;
+    if (sidebarPin && currentDictionary[pinKey]) sidebarPin.setAttribute('aria-label', currentDictionary[pinKey]);
+    try {
+      localStorage.setItem('portfolio-sidebar-open', String(open));
+      localStorage.setItem('portfolio-sidebar-pinned', String(pinned));
+    } catch { /* storage may be unavailable */ }
+  };
+  sidebarPin?.addEventListener('click', () => {
+    const pinned = sidebarPin.getAttribute('aria-pressed') !== 'true';
+    setSidebarState(true, pinned);
+  });
+  sidebarClose?.addEventListener('click', () => setSidebarState(false, false));
+  sidebarReopen?.addEventListener('click', () => setSidebarState(true, false));
+  sidebarScrim?.addEventListener('click', () => {
+    sidebar?.classList.remove('is-open');
+    sidebarToggle?.setAttribute('aria-expanded', 'false');
+  });
+  let sidebarOpen = true;
+  let sidebarPinned = true;
+  try {
+    sidebarOpen = localStorage.getItem('portfolio-sidebar-open') !== 'false';
+    sidebarPinned = localStorage.getItem('portfolio-sidebar-pinned') !== 'false';
+  } catch { /* use desktop defaults */ }
+  setSidebarState(sidebarOpen, sidebarPinned);
+
+  links.forEach((link) => link.addEventListener('click', () => {
+    setActive(link.dataset.sectionLink ?? 'intro');
+    sidebar?.classList.remove('is-open');
+    sidebarToggle?.setAttribute('aria-expanded', 'false');
+  }));
+
+  const observer = new IntersectionObserver((entries) => {
+    const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+    if (visible[0]) setActive((visible[0].target as HTMLElement).id);
+  }, { rootMargin: '-18% 0px -62% 0px', threshold: [0, 0.15, 0.35, 0.6, 1] });
+  sections.forEach((section) => observer.observe(section));
+
+  const revealTargets = [...document.querySelectorAll<HTMLElement>('.experience-card, .project-card, .skill-group, .publication-card, .achievement-item, .certificate-card')];
+  document.querySelectorAll<HTMLImageElement>('.institution-logo-art img, .project-logo-art img').forEach((image) => {
+    image.addEventListener('error', () => {
+      image.hidden = true;
+      image.parentElement?.querySelector<HTMLElement>('[data-logo-fallback]')?.removeAttribute('hidden');
+    }, { once: true });
+  });
+  revealTargets.forEach((element) => element.classList.add('reveal-on-scroll'));
+  const revealObserver = new IntersectionObserver((entries, revealObserver) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-revealed');
+      revealObserver.unobserve(entry.target);
+    });
+  }, { threshold: 0.12 });
+  revealTargets.forEach((element) => revealObserver.observe(element));
+
+  // The observer handles section entry/exit; this midpoint check makes the
+  // active state deterministic for very tall sections and fast scroll jumps.
+  const updateFromScroll = () => {
+    const focusLine = window.innerHeight * 0.34;
+    const current = sections.find((section) => {
+      const rect = section.getBoundingClientRect();
+      return rect.top <= focusLine && rect.bottom >= focusLine;
+    });
+    if (current) setActive(current.id);
+  };
+  window.addEventListener('scroll', updateFromScroll, { passive: true });
+  updateFromScroll();
+
+  document.querySelectorAll<HTMLButtonElement>('.expand-toggle').forEach((button) => {
+    button.addEventListener('click', () => {
+      const target = document.getElementById(button.getAttribute('aria-controls') ?? '');
+      if (!target) return;
+      const expanded = button.getAttribute('aria-expanded') === 'true';
+      button.setAttribute('aria-expanded', String(!expanded));
+      target.hidden = expanded;
+      button.closest('.experience-card, .project-card')?.classList.toggle('is-expanded', !expanded);
+    });
+  });
+</script>

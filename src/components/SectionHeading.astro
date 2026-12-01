@@ -1,0 +1,17 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  intro?: string;
+  eyebrowKey?: string;
+  titleKey?: string;
+  introKey?: string;
+}
+const { eyebrow, title, intro, eyebrowKey, titleKey, introKey } = Astro.props;
+---
+
+<div class="section-heading">
+  <p class="eyebrow section-index" tabindex="0" data-i18n={eyebrowKey}>{eyebrow}</p>
+  <h2 class="shine-heading" tabindex="0" data-i18n={titleKey}>{title}</h2>
+  {intro && <p class="section-intro" data-i18n={introKey}>{intro}</p>}
+</div>

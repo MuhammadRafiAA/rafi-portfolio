@@ -1,0 +1,40 @@
+---
+interface Props {
+  job: {
+    organization: string;
+    role: string;
+    location: string;
+    period: string;
+    type: string;
+    summary: string;
+    watermark: string;
+    logo?: string;
+    logoVersion?: string;
+    bullets: string[];
+  };
+  index: number;
+}
+const { job, index } = Astro.props;
+const detailsId = `experience-details-${index}`;
+const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const logoSrc = job.logo ? `${baseUrl}${job.logo}?v=${job.logoVersion ?? '1'}` : '';
+---
+
+<article class="experience-card">
+  <div class="institution-logo-clip" aria-hidden="true"><div class="institution-logo-art">{logoSrc && <img src={logoSrc} alt="" />}<span data-logo-fallback hidden={Boolean(logoSrc)}>{job.watermark}</span></div></div>
+  <div class="experience-marker">0{index + 1}</div>
+  <div class="experience-card-body">
+    <button class="expand-toggle experience-toggle" type="button" aria-expanded="false" aria-controls={detailsId}>
+      <span class="experience-summary">
+        <span class="role-type" data-i18n={`experience.${index}.type`}>{job.type}</span>
+        <span class="experience-topline"><span><strong data-i18n={`experience.${index}.role`}>{job.role}</strong><small>{job.organization} · {job.location}</small></span><time>{job.period}</time></span>
+        <span class="experience-short-summary" data-i18n={`experience.${index}.summary`}>{job.summary}</span>
+      </span>
+      <span class="expand-label"><span class="expand-label-text" data-i18n="common.viewDetails">View details</span><span class="expand-icon" aria-hidden="true">+</span></span>
+    </button>
+    <div class="experience-details" id={detailsId} hidden>
+      <p class="detail-label" data-i18n="experience.details">Responsibilities & contribution</p>
+      <ul>{job.bullets.map((bullet, bulletIndex) => <li data-i18n={`experience.${index}.bullet.${bulletIndex}`}>{bullet}</li>)}</ul>
+    </div>
+  </div>
+</article>

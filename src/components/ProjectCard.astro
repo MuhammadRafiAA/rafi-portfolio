@@ -1,0 +1,43 @@
+---
+import TechnologyCard from './TechnologyCard.astro';
+interface Props {
+  project: {
+    number: string;
+    title: string;
+    category: string;
+    organization: string;
+    period: string;
+    featured?: boolean;
+    watermark: string;
+    logo?: string;
+    logoVersion?: string;
+    documentationUrl?: string;
+    overview: string;
+    methodology: string[];
+    technologies: string[];
+    result: string;
+  };
+}
+const { project } = Astro.props;
+const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const logoSrc = project.logo ? `${baseUrl}${project.logo}?v=${project.logoVersion ?? '1'}` : '';
+---
+
+<article class:list={['project-card', { featured: project.featured }]}>
+  <div class="project-logo-clip" aria-hidden="true"><div class="project-logo-art">{logoSrc && <img src={logoSrc} alt="" />}<span data-logo-fallback hidden={Boolean(logoSrc)}>{project.watermark}</span></div></div>
+  <div class="project-content">
+    <button class="expand-toggle project-toggle" type="button" aria-expanded="false" aria-controls={`project-details-${project.number}`}>
+      <span class="project-summary"><span class="project-meta"><span data-i18n={`project.${Number(project.number) - 1}.category`}>{project.category}</span><span>{project.period}</span></span><span class="project-title-row"><h3>{project.title}</h3><span class="expand-icon" aria-hidden="true">+</span></span><span class="project-organization">{project.organization}</span><span class="project-overview" data-i18n={`project.${Number(project.number) - 1}.overview`}>{project.overview}</span><span class="tag-list">{project.technologies.map((technology) => <TechnologyCard name={technology} neutral />)}</span></span>
+      <span class="expand-label"><span class="expand-label-text" data-i18n="common.exploreProject">Explore project</span></span>
+    </button>
+    <div class="project-details" id={`project-details-${project.number}`} hidden>
+      <div class="project-detail-grid">
+        <div><p class="detail-label" data-i18n="projects.method">Method & contribution</p><ul>{project.methodology.map((item, methodIndex) => <li data-i18n={`project.${Number(project.number) - 1}.method.${methodIndex}`}>{item}</li>)}</ul></div>
+        <div><p class="detail-label" data-i18n="projects.outcome">Documented outcome</p><p data-i18n={`project.${Number(project.number) - 1}.result`}>{project.result}</p></div>
+      </div>
+      <a class="documentation-button" class:list={{ 'is-disabled': !project.documentationUrl }} href={project.documentationUrl || undefined} target={project.documentationUrl ? '_blank' : undefined} rel={project.documentationUrl ? 'noopener noreferrer' : undefined} aria-disabled={!project.documentationUrl}>
+        <span class="documentation-icon" aria-hidden="true">▣</span><span data-i18n="projects.documentation">Project Documentations</span>{project.documentationUrl ? <span aria-hidden="true">↗</span> : <span class="documentation-status" data-i18n="projects.comingSoon">Coming soon</span>}
+      </a>
+    </div>
+  </div>
+</article>
