@@ -1,0 +1,76 @@
+---
+import ArchiveLayout from '../../components/ArchiveLayout.astro';
+import ArchiveMetadata from '../../components/ArchiveMetadata.astro';
+import ArchiveDocumentation from '../../components/ArchiveDocumentation.astro';
+import { archiveProjects } from '../../data/archive';
+
+export function getStaticPaths() {
+  return archiveProjects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+---
+<ArchiveLayout variant="archive-detail" currentSlug={project.slug} title={`${project.title.en} — Project Archive`} description={project.summary.en}>
+  <article class="archive-detail">
+    <nav class="archive-breadcrumbs" aria-label="Breadcrumb">
+      <a href={`${baseUrl}archive/`} data-en="Project Archive" data-id="Arsip Proyek">Project Archive</a>
+      <span aria-hidden="true">/</span>
+      <span data-en={project.title.en} data-id={project.title.id}>{project.title.en}</span>
+    </nav>
+    <header class="archive-detail-header" id="top">
+      <p class="eyebrow" data-en={project.category.en} data-id={project.category.id}>{project.category.en}</p>
+      <h1 class="shine-heading archive-title" tabindex="0" data-en={project.title.en} data-id={project.title.id}>{project.title.en}</h1>
+      <div class="archive-status-row">
+        <span data-en={project.projectType.en} data-id={project.projectType.id}>{project.projectType.en}</span>
+        <span data-en={project.status.en} data-id={project.status.id}>{project.status.en}</span>
+      </div>
+      <p class="archive-detail-summary" data-en={project.summary.en} data-id={project.summary.id}>{project.summary.en}</p>
+    </header>
+    <section class="archive-profile archive-section-interactive" id="profile" aria-labelledby="technical-profile">
+      <div class="archive-section-heading"><p class="eyebrow">01 / Profile</p><h2 id="technical-profile" data-en="Technical profile" data-id="Profil teknis">Technical profile</h2></div>
+      <div class="archive-meta-grid">
+        <ArchiveMetadata label={{ en: 'Topic', id: 'Topik' }} values={project.topic} />
+        <ArchiveMetadata label={{ en: 'Software & tools', id: 'Perangkat lunak & alat' }} values={project.software} />
+        <ArchiveMetadata label={{ en: 'Programming languages', id: 'Bahasa pemrograman' }} values={project.programmingLanguages} />
+        <ArchiveMetadata label={{ en: 'Hardware & instruments', id: 'Perangkat keras & instrumen' }} values={project.hardware} />
+        <ArchiveMetadata label={{ en: 'Methods', id: 'Metode' }} values={project.methods} />
+        <ArchiveMetadata label={{ en: 'Keywords', id: 'Kata kunci' }} values={project.keywords} />
+      </div>
+    </section>
+    <section class="archive-content-section archive-section-interactive" id="overview" aria-labelledby="overview-heading">
+      <div class="archive-section-heading"><p class="eyebrow">02 / Overview</p><h2 id="overview-heading" data-en="Context and objectives" data-id="Konteks dan tujuan">Context and objectives</h2></div>
+      <div class="archive-prose">
+        <div><h3 data-en="Background" data-id="Latar belakang">Background</h3><p data-en={project.background.en} data-id={project.background.id}>{project.background.en}</p></div>
+        <div><h3 data-en="Objectives" data-id="Tujuan">Objectives</h3><p data-en={project.objectives.en} data-id={project.objectives.id}>{project.objectives.en}</p></div>
+      </div>
+    </section>
+    <section class="archive-content-section archive-section-interactive" id="methodology" aria-labelledby="methodology-heading">
+      <div class="archive-section-heading"><p class="eyebrow">03 / Workflow</p><h2 id="methodology-heading" data-en="Methodology" data-id="Metodologi">Methodology</h2></div>
+      <p class="archive-wide-copy" data-en={project.methodology.en} data-id={project.methodology.id}>{project.methodology.en}</p>
+    </section>
+    {project.sections?.map((section) => (
+      <section class="archive-content-section archive-section-interactive" id={section.id} aria-labelledby={`${section.id}-heading`}>
+        <div class="archive-section-heading">
+          <p class="eyebrow" data-en={section.eyebrow.en} data-id={section.eyebrow.id}>{section.eyebrow.en}</p>
+          <h2 id={`${section.id}-heading`} data-en={section.heading.en} data-id={section.heading.id}>{section.heading.en}</h2>
+        </div>
+        {section.body && <p class="archive-wide-copy" data-en={section.body.en} data-id={section.body.id}>{section.body.en}</p>}
+        {section.bullets && <ul class="archive-findings-list">{section.bullets.map((bullet) => <li data-en={bullet.en} data-id={bullet.id}>{bullet.en}</li>)}</ul>}
+      </section>
+    ))}
+    <section class="archive-content-section archive-section-interactive" id="findings" aria-labelledby="findings-heading">
+      <div class="archive-section-heading"><p class="eyebrow">04 / Results</p><h2 id="findings-heading" data-en="Findings and discussion" data-id="Temuan dan pembahasan">Findings and discussion</h2></div>
+      <div class="archive-findings">
+        <div><h3 data-en="Reported findings" data-id="Temuan yang dilaporkan">Reported findings</h3><ul>{project.findings.map((finding) => <li data-en={finding.en} data-id={finding.id}>{finding.en}</li>)}</ul></div>
+        <div><h3 data-en="Technical discussion" data-id="Pembahasan teknis">Technical discussion</h3><p data-en={project.technicalDiscussion.en} data-id={project.technicalDiscussion.id}>{project.technicalDiscussion.en}</p></div>
+      </div>
+    </section>
+    <section class="archive-limitations archive-section-interactive" id="limitations" aria-labelledby="limitations-heading">
+      <div class="archive-section-heading"><p class="eyebrow">05 / Evidence</p><h2 id="limitations-heading" data-en="Evidence and limitations" data-id="Bukti dan keterbatasan">Evidence and limitations</h2></div>
+      <ul>{project.limitations.map((limitation) => <li data-en={limitation.en} data-id={limitation.id}>{limitation.en}</li>)}</ul>
+    </section>
+    <ArchiveDocumentation items={project.documentation} baseUrl={baseUrl} />
+    <div class="archive-detail-footer"><a class="button button-primary" href={`${baseUrl}archive/`}><span data-en="Back to Project Archive" data-id="Kembali ke Arsip Proyek">Back to Project Archive</span><span aria-hidden="true">←</span></a></div>
+  </article>
+</ArchiveLayout>

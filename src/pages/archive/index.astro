@@ -1,0 +1,25 @@
+---
+import ArchiveLayout from '../../components/ArchiveLayout.astro';
+import ArchiveCard from '../../components/ArchiveCard.astro';
+import { archiveProjects } from '../../data/archive';
+const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+---
+<ArchiveLayout variant="archive" title="Project Archive — Muhammad Rafi Athallah Aziz" description="A curated archive of academic, scientific, computational, and software projects.">
+  <section class="archive-hero">
+    <p class="eyebrow">Archive / 2026</p>
+    <h1 class="shine-heading archive-title" tabindex="0"><span data-en="Project" data-id="Arsip">Project</span> <em data-en="Archive" data-id="Proyek">Archive</em></h1>
+    <p class="archive-lead" data-en="A curated record of academic studies, computational exercises, data analysis, and machine-learning experiments beyond the selected work." data-id="Catatan terkurasi tentang studi akademik, latihan komputasi, analisis data, dan eksperimen machine learning di luar karya terpilih.">A curated record of academic studies, computational exercises, data analysis, and machine-learning experiments beyond the selected work.</p>
+  </section>
+  <section class="archive-listing" aria-labelledby="archive-list-title">
+    <div class="archive-listing-heading">
+      <div>
+        <p class="eyebrow">01 / Collection</p>
+        <h2 id="archive-list-title" data-en="Other projects" data-id="Proyek lainnya">Other projects</h2>
+      </div>
+      <p data-en="Select a project to read its technical profile, documented findings, and evidence limitations." data-id="Pilih proyek untuk membaca profil teknis, temuan terdokumentasi, dan keterbatasan buktinya.">Select a project to read its technical profile, documented findings, and evidence limitations.</p>
+    </div>
+    <div class="archive-grid">
+      {archiveProjects.map((project, index) => <ArchiveCard project={project} baseUrl={baseUrl} index={index} />)}
+    </div>
+  </section>
+</ArchiveLayout>

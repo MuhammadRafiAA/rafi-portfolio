@@ -1,0 +1,19 @@
+---
+import type { ProjectArchiveItem } from '../data/archive';
+interface Props { project: ProjectArchiveItem; baseUrl: string; index: number; }
+const { project, baseUrl, index } = Astro.props;
+const link = `${baseUrl}archive/${project.slug}/`;
+---
+<article class="archive-card">
+  <div class="archive-card-top">
+    <span class="archive-index">{String(index + 1).padStart(2, '0')}</span>
+    <span class="archive-card-category" data-en={project.category.en} data-id={project.category.id}>{project.category.en}</span>
+  </div>
+  <h2 class="shine-heading archive-card-title" tabindex="0" data-en={project.title.en} data-id={project.title.id}>{project.title.en}</h2>
+  <p data-en={project.summary.en} data-id={project.summary.id}>{project.summary.en}</p>
+  <div class="archive-card-tags">
+    {project.topic.slice(0, 2).map((tag) => <span tabindex="0">{tag}</span>)}
+    <span tabindex="0" data-en={project.status.en} data-id={project.status.id}>{project.status.en}</span>
+  </div>
+  <a class="button button-secondary archive-card-link" href={link}><span data-en="Read project" data-id="Baca proyek">Read project</span><span aria-hidden="true">↗</span></a>
+</article>

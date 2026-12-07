@@ -1,0 +1,43 @@
+---
+import type { ArchiveDocumentation } from '../data/archive';
+interface Props { items: ArchiveDocumentation[]; baseUrl: string; }
+const { items, baseUrl } = Astro.props;
+const href = (path: string) => `${baseUrl}${encodeURI(path.replace(/^\/+/, ''))}`;
+---
+{items.length > 0 && <section class="archive-documentation archive-section-interactive" id="documentation" aria-labelledby="documentation-heading">
+  <h2 id="documentation-heading" class="shine-heading"><span data-en="Documentation access" data-id="Akses dokumentasi">Documentation access</span></h2>
+  <div class="documentation-list">
+    {items.map((item) => item.type === 'pdf-preview' ? (
+      <div class="archive-report-preview">
+        <div class="archive-preview-heading">
+          <h3 data-en={item.label.en} data-id={item.label.id}>{item.label.en}</h3>
+          <span data-en="Derived page images; original PDF is retained privately." data-id="Gambar halaman turunan; PDF asli disimpan secara privat.">Derived page images; original PDF is retained privately.</span>
+        </div>
+        <div class="archive-preview-grid">
+          {(item.previewImages ?? []).map((image, index) => <figure>
+            <img src={href(image)} alt={`${item.pageLabels?.[index]?.en ?? 'Report page'} preview`} loading="lazy" />
+            <figcaption data-en={item.pageLabels?.[index]?.en ?? `Page ${index + 1}`} data-id={item.pageLabels?.[index]?.id ?? `Halaman ${index + 1}`}>{item.pageLabels?.[index]?.en ?? `Page ${index + 1}`}</figcaption>
+          </figure>)}
+        </div>
+      </div>
+    ) : item.type === 'github' && item.path ? (
+      <a class="documentation-button documentation-repository" href={item.path} target="_blank" rel="noopener noreferrer">
+        <span class="documentation-icon documentation-icon-github" aria-hidden="true">GH</span>
+        <span data-en={item.label.en} data-id={item.label.id}>{item.label.en}</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    ) : item.type === 'pdf' && item.path ? (
+      <a class="documentation-button documentation-report" href={href(item.path)} target="_blank" rel="noopener noreferrer">
+        <span class="documentation-icon documentation-icon-pdf" aria-hidden="true">PDF</span>
+        <span data-en={item.label.en} data-id={item.label.id}>{item.label.en}</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    ) : item.type === 'notebook' && item.path ? (
+      <a class="documentation-button archive-download" href={href(item.path)} download>
+        <span class="documentation-icon documentation-icon-notebook" aria-hidden="true">▣</span><span data-en={item.label.en} data-id={item.label.id}>{item.label.en}</span><span aria-hidden="true">↓</span>
+      </a>
+    ) : (
+      <span class="archive-source-note" data-en={item.label.en} data-id={item.label.id}>{item.label.en}</span>
+    ))}
+  </div>
+</section>}

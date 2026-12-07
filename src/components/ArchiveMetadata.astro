@@ -1,0 +1,5 @@
+---
+interface Props { label: { en: string; id: string }; values: string[]; }
+const { label, values } = Astro.props;
+---
+{values.length > 0 && <section class="archive-meta-group"><h3 data-en={label.en} data-id={label.id}>{label.en}</h3><div class="archive-meta-tags">{values.map((value) => <span tabindex="0">{value}</span>)}</div></section>}

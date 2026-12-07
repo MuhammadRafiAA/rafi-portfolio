@@ -1,0 +1,258 @@
+---
+import { archiveProjects } from '../data/archive';
+import { projects } from '../data/projects';
+import { translations } from '../i18n/translations';
+
+interface Props {
+  variant: 'home' | 'archive' | 'archive-detail';
+  currentSlug?: string;
+}
+
+const { variant, currentSlug } = Astro.props;
+const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const archiveUrl = `${baseUrl}archive/`;
+const homeSections = [
+  ['intro', '00', 'Intro'],
+  ['about', '01', 'Profile'],
+  ['education', '02', 'Education'],
+  ['experience', '03', 'Experience'],
+  ['projects', '04', 'Selected work'],
+  ['skills', '05', 'Toolkit'],
+  ['research', '06', 'Research'],
+  ['certifications', '07', 'Certificates'],
+  ['cv', '08', 'CV'],
+  ['contact', '09', 'Contact']
+];
+const homeLabels = ['nav.intro', 'nav.about', 'nav.education', 'nav.experience', 'nav.projects', 'nav.skills', 'nav.research', 'nav.certifications', 'nav.cv', 'nav.contact'];
+const isArchiveDetail = variant === 'archive-detail';
+const currentProject = archiveProjects.find((project) => project.slug === currentSlug);
+const archiveSectionLinks = [
+  ['profile', '01 / Profile', '01 / Profil'],
+  ['overview', '02 / Overview', '02 / Ikhtisar'],
+  ['methodology', '03 / Workflow', '03 / Metodologi'],
+  ['findings', '04 / Results', '04 / Hasil'],
+  ['limitations', '05 / Evidence', '05 / Bukti'],
+  ['documentation', '06 / Documentation', '06 / Dokumentasi']
+];
+---
+
+<aside class="sidebar global-sidebar" aria-label={variant === 'home' ? 'Section navigation' : 'Project archive navigation'} data-i18n-attr={variant === 'home' ? 'aria-label:sidebar.navigation' : undefined}>
+  <div class="sidebar-tools">
+    <button class="sidebar-pin" type="button" aria-pressed="true" data-i18n-attr="aria-label:sidebar.unpin" title="Pin sidebar">⌖</button>
+    <button class="sidebar-close" type="button" data-i18n-attr="aria-label:sidebar.close" title="Close sidebar">×</button>
+  </div>
+  <div class="sidebar-resizer" role="separator" aria-orientation="vertical" aria-label="Resize navigation sidebar" aria-valuemin="220" aria-valuemax="420" aria-valuenow="280" tabindex="0" title="Drag to resize sidebar"></div>
+  <button class="sidebar-toggle" type="button" aria-expanded="false" aria-controls="global-sidebar-links">
+    <span class="sidebar-toggle-icon" aria-hidden="true">☰</span>
+    <span data-i18n={variant === 'home' ? 'sidebar.navigate' : undefined} data-en="Navigate" data-id="Navigasi">Navigate</span>
+  </button>
+
+  <nav class="sidebar-links global-sidebar-links" id="global-sidebar-links" aria-label={variant === 'home' ? 'Portfolio sections' : 'Project archive'}>
+    {variant === 'home' ? (
+      <>
+        {homeSections.map(([id, number], index) => id === 'projects' ? (
+          <div class="nav-folder nav-folder-featured is-open">
+            <div class="nav-folder-row">
+              <a href={`#${id}`} data-section-link={id}>
+                <span class="sidebar-number">{number}</span><span class="shine-inline" data-i18n={homeLabels[index]}>{translations.en[homeLabels[index]]}</span>
+              </a>
+              <button class="nav-folder-toggle" type="button" aria-expanded="true" aria-controls="home-project-children" aria-label="Expand selected work">⌄</button>
+            </div>
+            <div class="nav-folder-children" id="home-project-children">
+              {projects.map((project, projectIndex) => (
+                <div class="nav-folder nav-folder-featured-project is-open">
+                  <div class="nav-folder-row">
+                    <a href={`#featured-project-${project.number}`} class="nav-child-link">
+                      <span class="sidebar-branch" aria-hidden="true">└</span>
+                      <span>{String(projectIndex + 1).padStart(2, '0')} / {project.title}</span>
+                    </a>
+                    <button class="nav-folder-toggle" type="button" aria-expanded="true" aria-controls={`featured-project-links-${project.number}`} aria-label={`Expand ${project.title} sections`}>⌄</button>
+                  </div>
+                  <div class="nav-folder-children" id={`featured-project-links-${project.number}`}>
+                    <a href={`#featured-project-${project.number}`} class="nav-section-link"><span class="sidebar-branch" aria-hidden="true">└</span><span>Overview</span></a>
+                    <a href={`#project-details-${project.number}`} class="nav-section-link"><span class="sidebar-branch" aria-hidden="true">└</span><span>Details</span></a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <a href={`#${id}`} data-section-link={id}>
+            <span class="sidebar-number">{number}</span><span class="shine-inline" data-i18n={homeLabels[index]}>{translations.en[homeLabels[index]]}</span>
+          </a>
+        ))}
+      </>
+    ) : (
+      <>
+        <a href={baseUrl} class="main-page-link">
+          <span class="sidebar-number">↗</span>
+          <span class="shine-inline" data-en="Main Page" data-id="Halaman Utama">Main Page</span>
+        </a>
+        <div class:list={['nav-folder', 'nav-folder-archive', { 'is-open': true }]}>
+        <div class="nav-folder-row">
+          <a href={archiveUrl} class="archive-root-link" data-archive-root>
+            <span class="sidebar-number">A</span>
+            <span class="shine-inline" data-en="Project Archive" data-id="Arsip Proyek">Project Archive</span>
+          </a>
+          <button class="nav-folder-toggle" type="button" aria-expanded="true" aria-controls="archive-project-children" aria-label="Expand project archive">⌄</button>
+        </div>
+        <div class="nav-folder-children archive-project-children" id="archive-project-children">
+          {archiveProjects.map((project) => {
+            const active = project.slug === currentSlug;
+            return (
+              <div class:list={['nav-folder', 'nav-folder-project', { 'is-open': active }]}>
+                <div class="nav-folder-row">
+                  <a href={`${archiveUrl}${project.slug}/`} class:list={{ 'is-active': active }} aria-current={active ? 'page' : undefined}>
+                    <span class="sidebar-branch" aria-hidden="true">└</span>
+                    <span data-en={project.title.en} data-id={project.title.id}>{project.title.en}</span>
+                  </a>
+                  {isArchiveDetail && active && <button class="nav-folder-toggle" type="button" aria-expanded="true" aria-controls={`archive-sections-${project.slug}`} aria-label="Expand project sections">⌄</button>}
+                </div>
+                {isArchiveDetail && active && (
+                  <div class="nav-folder-children archive-section-children" id={`archive-sections-${project.slug}`}>
+                    {archiveSectionLinks.slice(0, 3).map(([id, en, idLabel]) => <a href={`#${id}`} class="nav-section-link"><span class="sidebar-branch" aria-hidden="true">└</span><span data-en={en} data-id={idLabel}>{en}</span></a>)}
+                    {currentProject?.sections?.map((section) => <a href={`#${section.id}`} class="nav-section-link"><span class="sidebar-branch" aria-hidden="true">└</span><span data-en={section.eyebrow.en} data-id={section.eyebrow.id}>{section.eyebrow.en}</span></a>)}
+                    {archiveSectionLinks.slice(3).map(([id, en, idLabel]) => <a href={`#${id}`} class="nav-section-link"><span class="sidebar-branch" aria-hidden="true">└</span><span data-en={en} data-id={idLabel}>{en}</span></a>)}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        </div>
+      </>
+    )}
+  </nav>
+
+  <div class="language-switcher" role="group" data-i18n-attr={variant === 'home' ? 'aria-label:lang.label' : undefined} aria-label="Language">
+    <span class="language-label" data-i18n="lang.label" data-en="Language" data-id="Bahasa">EN / ID</span>
+    <button type="button" class="language-button is-active" data-language="en" aria-pressed="true">EN</button>
+    <button type="button" class="language-button" data-language="id" aria-pressed="false">ID</button>
+  </div>
+  <span class="sidebar-caption" data-i18n="sidebar.caption" data-en="Selected sections" data-id="Bagian terpilih">Selected sections</span>
+</aside>
+<button class="sidebar-reopen" type="button" data-i18n-attr="aria-label:sidebar.open" aria-label="Open navigation">☰</button>
+<button class="sidebar-scrim" type="button" aria-label="Close navigation"></button>
+
+<script>
+  const globalSidebar = document.querySelector<HTMLElement>('.global-sidebar');
+  const sidebarToggle = document.querySelector<HTMLButtonElement>('.global-sidebar .sidebar-toggle');
+  const sidebarPin = document.querySelector<HTMLButtonElement>('.global-sidebar .sidebar-pin');
+  const sidebarClose = document.querySelector<HTMLButtonElement>('.global-sidebar .sidebar-close');
+  const sidebarReopen = document.querySelector<HTMLButtonElement>('.sidebar-reopen');
+  const sidebarScrim = document.querySelector<HTMLButtonElement>('.sidebar-scrim');
+  const sidebarResizer = document.querySelector<HTMLElement>('.sidebar-resizer');
+  const currentRouteLinks = [...document.querySelectorAll<HTMLAnchorElement>('.global-sidebar a')];
+  const folderToggles = [...document.querySelectorAll<HTMLButtonElement>('.nav-folder-toggle')];
+  const sidebarMin = 220;
+  const sidebarMax = 420;
+  const sidebarDefault = 280;
+
+  const setSidebarWidth = (width: number) => {
+    const clamped = Math.min(sidebarMax, Math.max(sidebarMin, Math.round(width)));
+    document.documentElement.style.setProperty('--sidebar-width', `${clamped}px`);
+    sidebarResizer?.setAttribute('aria-valuenow', String(clamped));
+    try { localStorage.setItem('portfolio-sidebar-width', String(clamped)); } catch {}
+  };
+
+  const resizeFromPointer = (event: PointerEvent) => setSidebarWidth(event.clientX);
+  sidebarResizer?.addEventListener('pointerdown', (event) => {
+    if (window.matchMedia('(max-width: 800px)').matches) return;
+    sidebarResizer.setPointerCapture?.(event.pointerId);
+    document.body.classList.add('is-resizing-sidebar');
+    resizeFromPointer(event);
+    sidebarResizer.addEventListener('pointermove', resizeFromPointer);
+  });
+  const stopPointerResize = () => {
+    document.body.classList.remove('is-resizing-sidebar');
+    sidebarResizer?.removeEventListener('pointermove', resizeFromPointer);
+  };
+  sidebarResizer?.addEventListener('pointerup', stopPointerResize);
+  sidebarResizer?.addEventListener('pointercancel', stopPointerResize);
+  sidebarResizer?.addEventListener('keydown', (event) => {
+    if (window.matchMedia('(max-width: 800px)').matches) return;
+    const current = Number(sidebarResizer.getAttribute('aria-valuenow')) || sidebarDefault;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      setSidebarWidth(current + (event.key === 'ArrowRight' ? 10 : -10));
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      setSidebarWidth(sidebarMin);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      setSidebarWidth(sidebarMax);
+    }
+  });
+
+  const getDictionary = () => {
+    const node = document.querySelector<HTMLScriptElement>('#portfolio-translations');
+    if (!node) return undefined;
+    try { return JSON.parse(node.textContent || '{}') as Record<string, Record<string, string>>; } catch { return undefined; }
+  };
+
+  const setSidebarState = (open: boolean, pinned: boolean) => {
+    globalSidebar?.classList.toggle('is-closed', !open);
+    globalSidebar?.classList.toggle('is-pinned', pinned);
+    sidebarReopen?.classList.toggle('is-visible', !open);
+    sidebarPin?.setAttribute('aria-pressed', String(pinned));
+    const dictionary = getDictionary();
+    const key = pinned ? 'sidebar.unpin' : 'sidebar.pin';
+    if (dictionary && sidebarPin) sidebarPin.setAttribute('aria-label', dictionary[document.documentElement.lang]?.[key] || dictionary.en?.[key] || key);
+    try {
+      localStorage.setItem('portfolio-sidebar-open', String(open));
+      localStorage.setItem('portfolio-sidebar-pinned', String(pinned));
+    } catch {}
+  };
+
+  sidebarToggle?.addEventListener('click', () => {
+    const open = globalSidebar?.classList.toggle('is-open') ?? false;
+    sidebarToggle.setAttribute('aria-expanded', String(open));
+  });
+  sidebarPin?.addEventListener('click', () => setSidebarState(true, sidebarPin.getAttribute('aria-pressed') !== 'true'));
+  sidebarClose?.addEventListener('click', () => setSidebarState(false, false));
+  sidebarReopen?.addEventListener('click', () => setSidebarState(true, false));
+  sidebarScrim?.addEventListener('click', () => {
+    globalSidebar?.classList.remove('is-open');
+    sidebarToggle?.setAttribute('aria-expanded', 'false');
+  });
+  folderToggles.forEach((toggle) => toggle.addEventListener('click', () => {
+    const expanded = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!expanded));
+    document.getElementById(toggle.getAttribute('aria-controls') || '')?.toggleAttribute('hidden', expanded);
+    toggle.closest('.nav-folder')?.classList.toggle('is-open', !expanded);
+  }));
+  currentRouteLinks.forEach((link) => link.addEventListener('click', () => {
+    globalSidebar?.classList.remove('is-open');
+    sidebarToggle?.setAttribute('aria-expanded', 'false');
+  }));
+  const sectionLinks = [...document.querySelectorAll<HTMLAnchorElement>('.nav-section-link')];
+  const sectionTargets = sectionLinks
+    .map((link) => document.querySelector<HTMLElement>(link.getAttribute('href') || ''))
+    .filter((target): target is HTMLElement => Boolean(target));
+  const sectionObserver = new IntersectionObserver((entries) => {
+    const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+    if (!visible[0]) return;
+    const id = (visible[0].target as HTMLElement).id;
+    sectionLinks.forEach((link) => {
+      const active = link.getAttribute('href') === `#${id}`;
+      link.classList.toggle('is-active', active);
+      if (active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }, { rootMargin: '-18% 0px -62% 0px', threshold: [0.15, 0.35, 0.6] });
+  sectionTargets.forEach((target) => sectionObserver.observe(target));
+
+  let sidebarOpen = true;
+  let sidebarPinned = true;
+  try {
+    sidebarOpen = localStorage.getItem('portfolio-sidebar-open') !== 'false';
+    sidebarPinned = localStorage.getItem('portfolio-sidebar-pinned') !== 'false';
+  } catch {}
+  let sidebarWidth = sidebarDefault;
+  try {
+    const storedWidth = Number(localStorage.getItem('portfolio-sidebar-width'));
+    if (Number.isFinite(storedWidth)) sidebarWidth = storedWidth;
+  } catch {}
+  setSidebarWidth(sidebarWidth);
+  setSidebarState(sidebarOpen, sidebarPinned);
+</script>

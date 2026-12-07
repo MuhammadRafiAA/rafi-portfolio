@@ -12,6 +12,7 @@ interface Props {
     logo?: string;
     logoVersion?: string;
     documentationUrl?: string;
+    documentationLabel?: { en: string; id: string };
     overview: string;
     methodology: string[];
     technologies: string[];
@@ -23,7 +24,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_UR
 const logoSrc = project.logo ? `${baseUrl}${project.logo}?v=${project.logoVersion ?? '1'}` : '';
 ---
 
-<article class:list={['project-card', { featured: project.featured }]}>
+<article id={`featured-project-${project.number}`} class:list={['project-card', { featured: project.featured }]}>
   <div class="project-logo-clip" aria-hidden="true"><div class="project-logo-art">{logoSrc && <img src={logoSrc} alt="" />}<span data-logo-fallback hidden={Boolean(logoSrc)}>{project.watermark}</span></div></div>
   <div class="project-content">
     <button class="expand-toggle project-toggle" type="button" aria-expanded="false" aria-controls={`project-details-${project.number}`}>
@@ -36,7 +37,7 @@ const logoSrc = project.logo ? `${baseUrl}${project.logo}?v=${project.logoVersio
         <div><p class="detail-label" data-i18n="projects.outcome">Documented outcome</p><p data-i18n={`project.${Number(project.number) - 1}.result`}>{project.result}</p></div>
       </div>
       <a class="documentation-button" class:list={{ 'is-disabled': !project.documentationUrl }} href={project.documentationUrl || undefined} target={project.documentationUrl ? '_blank' : undefined} rel={project.documentationUrl ? 'noopener noreferrer' : undefined} aria-disabled={!project.documentationUrl}>
-        <span class="documentation-icon" aria-hidden="true">▣</span><span data-i18n="projects.documentation">Project Documentations</span>{project.documentationUrl ? <span aria-hidden="true">↗</span> : <span class="documentation-status" data-i18n="projects.comingSoon">Coming soon</span>}
+        <span class="documentation-icon documentation-icon-github" aria-hidden="true">GH</span>{project.documentationLabel ? <span data-en={project.documentationLabel.en} data-id={project.documentationLabel.id}>{project.documentationLabel.en}</span> : <span data-i18n="projects.documentation">Project Documentations</span>}{project.documentationUrl ? <span aria-hidden="true">↗</span> : <span class="documentation-status" data-i18n="projects.comingSoon">Coming soon</span>}
       </a>
     </div>
   </div>

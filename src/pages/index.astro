@@ -6,12 +6,12 @@ import ProjectCard from '../components/ProjectCard.astro';
 import ExperienceCard from '../components/ExperienceCard.astro';
 import CertificationGallery from '../components/CertificationGallery.astro';
 import CvPreview from '../components/CvPreview.astro';
+import GlobalSidebar from '../components/GlobalSidebar.astro';
 import { profile, education, languages, achievements } from '../data/profile';
 import { experience } from '../data/experience';
 import { skillGroups } from '../data/skills';
 import { projects, publication } from '../data/projects';
 import { translations } from '../i18n/translations';
-const navItems = [['intro', 'nav.intro'], ['about', 'nav.about'], ['education', 'nav.education'], ['experience', 'nav.experience'], ['projects', 'nav.projects'], ['skills', 'nav.skills'], ['research', 'nav.research'], ['certifications', 'nav.certifications'], ['cv', 'nav.cv'], ['contact', 'nav.contact']];
 const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const assetUrl = (path: string) => `${baseUrl}${path.replace(/^\/+/, '')}`;
 ---
@@ -22,17 +22,7 @@ const assetUrl = (path: string) => `${baseUrl}${path.replace(/^\/+/, '')}`;
     <a class="header-cv" href={assetUrl(profile.cv)} download><span data-i18n="common.downloadCv">Download CV</span> <span aria-hidden="true">↗</span></a>
   </header>
 
-  <aside class="sidebar" aria-label="Section navigation" data-i18n-attr="aria-label:sidebar.navigation">
-    <div class="sidebar-tools"><button class="sidebar-pin" type="button" aria-pressed="true" data-i18n-attr="aria-label:sidebar.unpin" title="Unpin sidebar">⌖</button><button class="sidebar-close" type="button" data-i18n-attr="aria-label:sidebar.close" title="Close sidebar">×</button></div>
-    <button class="sidebar-toggle" type="button" aria-expanded="false" aria-controls="sidebar-links"><span class="sidebar-toggle-icon" aria-hidden="true">☰</span><span data-i18n="sidebar.navigate">Navigate</span></button>
-    <nav class="sidebar-links" id="sidebar-links" aria-label="Portfolio sections">
-      {navItems.map(([id, label], index) => <a href={`#${id}`} data-section-link={id}><span class="sidebar-number">{String(index).padStart(2, '0')}</span><span class="shine-inline" data-i18n={label}>{translations.en[label]}</span></a>)}
-    </nav>
-    <div class="language-switcher" role="group" data-i18n-attr="aria-label:lang.label" aria-label="Language"><span class="language-label">EN / ID</span><button type="button" class="language-button is-active" data-language="en" aria-pressed="true">EN</button><button type="button" class="language-button" data-language="id" aria-pressed="false">ID</button></div>
-    <span class="sidebar-caption" data-i18n="sidebar.caption">Selected sections</span>
-  </aside>
-  <button class="sidebar-reopen" type="button" data-i18n-attr="aria-label:sidebar.open" aria-label="Open sidebar">☰</button>
-  <button class="sidebar-scrim" type="button" aria-label="Close navigation"></button>
+  <GlobalSidebar variant="home" />
 
   <main id="top">
     <section class="hero section-shell" id="intro" data-nav-section>
@@ -77,6 +67,7 @@ const assetUrl = (path: string) => `${baseUrl}${path.replace(/^\/+/, '')}`;
     <section class="section-shell section-block projects-section" id="projects" data-nav-section>
       <SectionHeading eyebrow="04 / Selected work" title="Evidence over adjectives." intro="Two projects demonstrate the range: an experimental materials study and a software prototype grounded in real operational workflows." eyebrowKey="projects.eyebrow" titleKey="projects.title" introKey="projects.intro" />
       <div class="projects-list">{projects.map((project) => <ProjectCard project={project} />)}</div>
+      <div class="archive-link-wrap"><a class="button button-secondary archive-home-link" href={`${baseUrl}archive/`}><span data-i18n="projects.archiveCta">Check my other project</span><span aria-hidden="true">↗</span></a></div>
     </section>
 
     <section class="section-shell section-block skills-section" id="skills" data-nav-section>
@@ -135,12 +126,6 @@ const assetUrl = (path: string) => `${baseUrl}${path.replace(/^\/+/, '')}`;
   try { initialLanguage = localStorage.getItem('portfolio-language') === 'id' ? 'id' : 'en'; } catch { /* use English */ }
   applyLanguage(initialLanguage);
 
-  const sidebar = document.querySelector('.sidebar');
-  const sidebarToggle = document.querySelector('.sidebar-toggle');
-  const sidebarPin = document.querySelector<HTMLButtonElement>('.sidebar-pin');
-  const sidebarClose = document.querySelector<HTMLButtonElement>('.sidebar-close');
-  const sidebarReopen = document.querySelector<HTMLButtonElement>('.sidebar-reopen');
-  const sidebarScrim = document.querySelector<HTMLButtonElement>('.sidebar-scrim');
   const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-section-link]')];
   const sections = [...document.querySelectorAll<HTMLElement>('[data-nav-section]')];
 
@@ -153,46 +138,8 @@ const assetUrl = (path: string) => `${baseUrl}${path.replace(/^\/+/, '')}`;
     });
   };
 
-  sidebarToggle?.addEventListener('click', () => {
-    const open = sidebar?.classList.toggle('is-open') ?? false;
-    sidebarToggle.setAttribute('aria-expanded', String(open));
-  });
-
-  const setSidebarState = (open: boolean, pinned: boolean) => {
-    sidebar?.classList.toggle('is-closed', !open);
-    sidebar?.classList.toggle('is-pinned', pinned);
-    sidebarReopen?.classList.toggle('is-visible', !open);
-    sidebarPin?.setAttribute('aria-pressed', String(pinned));
-    const pinKey = pinned ? 'sidebar.unpin' : 'sidebar.pin';
-    const currentDictionary = translationData[document.documentElement.lang as Language] || translationData.en;
-    if (sidebarPin && currentDictionary[pinKey]) sidebarPin.setAttribute('aria-label', currentDictionary[pinKey]);
-    try {
-      localStorage.setItem('portfolio-sidebar-open', String(open));
-      localStorage.setItem('portfolio-sidebar-pinned', String(pinned));
-    } catch { /* storage may be unavailable */ }
-  };
-  sidebarPin?.addEventListener('click', () => {
-    const pinned = sidebarPin.getAttribute('aria-pressed') !== 'true';
-    setSidebarState(true, pinned);
-  });
-  sidebarClose?.addEventListener('click', () => setSidebarState(false, false));
-  sidebarReopen?.addEventListener('click', () => setSidebarState(true, false));
-  sidebarScrim?.addEventListener('click', () => {
-    sidebar?.classList.remove('is-open');
-    sidebarToggle?.setAttribute('aria-expanded', 'false');
-  });
-  let sidebarOpen = true;
-  let sidebarPinned = true;
-  try {
-    sidebarOpen = localStorage.getItem('portfolio-sidebar-open') !== 'false';
-    sidebarPinned = localStorage.getItem('portfolio-sidebar-pinned') !== 'false';
-  } catch { /* use desktop defaults */ }
-  setSidebarState(sidebarOpen, sidebarPinned);
-
   links.forEach((link) => link.addEventListener('click', () => {
     setActive(link.dataset.sectionLink ?? 'intro');
-    sidebar?.classList.remove('is-open');
-    sidebarToggle?.setAttribute('aria-expanded', 'false');
   }));
 
   const observer = new IntersectionObserver((entries) => {

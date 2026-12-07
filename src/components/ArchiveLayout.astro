@@ -1,0 +1,67 @@
+---
+import { profile } from '../data/profile';
+import { translations } from '../i18n/translations';
+import GlobalSidebar from './GlobalSidebar.astro';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  variant: 'archive' | 'archive-detail';
+  currentSlug?: string;
+}
+
+const { title, description, variant, currentSlug } = Astro.props;
+const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const assetUrl = (path: string) => `${baseUrl}${path.replace(/^\/+/, '')}`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href={assetUrl(profile.photo)} />
+    <title>{title}</title>
+  </head>
+  <body class="archive-body archive-layout-body">
+    <GlobalSidebar variant={variant} currentSlug={currentSlug} />
+    <header class="archive-header">
+      <a class="wordmark" href={baseUrl}>RA<span>.</span></a>
+      <nav class="archive-nav" aria-label="Project Archive navigation">
+        <a href={baseUrl} data-label="back">Back to portfolio</a>
+      </nav>
+    </header>
+    <main class="archive-main">
+      <slot />
+    </main>
+    <footer class="archive-footer">
+      <span>© 2026 {profile.name}</span>
+      <a href={baseUrl}>Back to portfolio</a>
+    </footer>
+    <script type="application/json" id="portfolio-translations" set:html={JSON.stringify(translations)}></script>
+    <script>
+      const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-language]')];
+      const localized = [...document.querySelectorAll<HTMLElement>('[data-en][data-id]')];
+      const applyLanguage = (language: 'en' | 'id') => {
+        document.documentElement.lang = language;
+        localized.forEach((element) => {
+          element.textContent = element.dataset[language] || '';
+        });
+        buttons.forEach((button) => {
+          const active = button.dataset.language === language;
+          button.classList.toggle('is-active', active);
+          button.setAttribute('aria-pressed', String(active));
+        });
+        try { localStorage.setItem('portfolio-language', language); } catch {}
+      };
+      buttons.forEach((button) => button.addEventListener('click', () => applyLanguage((button.dataset.language as 'en' | 'id') || 'en')));
+      let language: 'en' | 'id' = 'en';
+      try { language = localStorage.getItem('portfolio-language') === 'id' ? 'id' : 'en'; } catch {}
+      applyLanguage(language);
+    </script>
+  </body>
+</html>

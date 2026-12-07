@@ -31,7 +31,8 @@ export const projects = [
     watermark: 'Operations / PG',
     logo: institutionAssets.pertaminaGas.path,
     logoVersion: institutionAssets.pertaminaGas.version,
-    documentationUrl: '',
+    documentationUrl: 'https://github.com/MuhammadRafiAA/Project_Magang_PT-Pertamina-Gas',
+    documentationLabel: { en: 'GitHub Repository', id: 'Repositori GitHub' },
     overview: 'A prototype for streamlining procurement price evaluation workflows based on practical Supply Chain Management processes.',
     methodology: [
       'Developed a C#/.NET prototype using ClosedXML.',
